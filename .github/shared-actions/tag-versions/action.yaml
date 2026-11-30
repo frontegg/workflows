@@ -86,14 +86,6 @@ runs:
         git push origin refs/tags/${{ steps.variables.outputs.new-tag }}
       shell: bash
 
-    - name: Tag github repository with latest environment Tag
-      working-directory: code
-      if: ${{ inputs.should_tag_repository == 'true' }}
-      run: |
-        git tag ${{ inputs.environment}} --force
-        git push origin refs/tags/${{ inputs.environment }} --force
-      shell: bash
-
     - name: Update appVersion in AppState
       env:
         DIRECTORY: "applications/${{ inputs.repository_name }}/${{ inputs.environment}}"
@@ -174,6 +166,15 @@ runs:
         else
           echo "No changes to commit"
         fi
+
+    # Must run after the AppState push: Argo reads values from this tag and the image from AppState.
+    - name: Tag github repository with latest environment Tag
+      working-directory: code
+      if: ${{ inputs.should_tag_repository == 'true' }}
+      run: |
+        git tag ${{ inputs.environment}} --force
+        git push origin refs/tags/${{ inputs.environment }} --force
+      shell: bash
 
     - name: Tag github repository with venv Tag
       working-directory: code
