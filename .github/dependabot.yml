@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/shared-actions/*
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: frontegg/*
+    groups:
+      github-actions:
+        patterns:
+          - "*"
