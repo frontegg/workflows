@@ -141,7 +141,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
       - name: Set up Docker Buildx
@@ -228,7 +228,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - uses: dorny/paths-filter@v3
         id: filter
         with:
@@ -254,7 +254,7 @@ jobs:
     steps:
       - name: Check Deployment Validation
         id: evaluator
-        uses: frontegg/split-evaluator-action@main
+        uses: frontegg/split-evaluator-action@cd73d862663d34490bdc42580482ac661a4cb5c4 # main
         with:
           api-key: ${{ secrets.split_api_key }}
           key: ${{ secrets.split_eval_key }}
@@ -281,7 +281,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: extract latest commits
         run: |
           echo "diff_commits<<EOF" >> $GITHUB_ENV
@@ -334,7 +334,7 @@ jobs:
     steps:
       - name: Check Deployment Validation
         id: evaluator
-        uses: frontegg/split-evaluator-action@main
+        uses: frontegg/split-evaluator-action@cd73d862663d34490bdc42580482ac661a4cb5c4 # main
         with:
           api-key: ${{ secrets.split_api_key }}
           key: ${{ secrets.split_eval_key }}
@@ -351,7 +351,7 @@ jobs:
       - name: Pre Deployment Validation - Checkly
         id: pre-deployment-validator
         if: inputs.run_checkly_validation
-        uses: frontegg/pre-deploy-workflow-checks@master
+        uses: frontegg/pre-deploy-workflow-checks@417a8be2b42716811f3b21b5afc3cd8a6ffe1d04 # master
         with:
           checkly-api-key: ${{ secrets.checkly_api_key }}
           checkly-account-id: ${{ secrets.checkly_account_id }}
@@ -374,7 +374,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: Checkout Stress Tests
         if: inputs.run_stress_tests
         uses: actions/checkout@v4
@@ -512,7 +512,7 @@ jobs:
     steps:
       - name: Check Deployment Validation
         id: evaluator
-        uses: frontegg/split-evaluator-action@main
+        uses: frontegg/split-evaluator-action@cd73d862663d34490bdc42580482ac661a4cb5c4 # main
         with:
           api-key: ${{ secrets.split_api_key }}
           key: ${{ secrets.split_eval_key }}
@@ -528,7 +528,7 @@ jobs:
       - name: Pre Deployment Validation - Checkly
         id: pre-deployment-validator
         if: inputs.run_checkly_validation
-        uses: frontegg/pre-deploy-workflow-checks@master
+        uses: frontegg/pre-deploy-workflow-checks@417a8be2b42716811f3b21b5afc3cd8a6ffe1d04 # master
         with:
           checkly-api-key: ${{ secrets.checkly_api_key }}
           checkly-account-id: ${{ secrets.checkly_account_id }}
@@ -560,7 +560,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: extract latest commits
         run: |
           echo "diff_commits<<EOF" >> $GITHUB_ENV
@@ -612,7 +612,7 @@ jobs:
     steps:
       - name: Check Deployment Validation
         id: evaluator
-        uses: frontegg/split-evaluator-action@main
+        uses: frontegg/split-evaluator-action@cd73d862663d34490bdc42580482ac661a4cb5c4 # main
         with:
           api-key: ${{ secrets.split_api_key }}
           key: ${{ secrets.split_eval_key }}
@@ -628,7 +628,7 @@ jobs:
       - name: Pre Deployment Validation
         id: pre-deployment-validator
         if: inputs.run_checkly_validation
-        uses: frontegg/pre-deploy-workflow-checks@master
+        uses: frontegg/pre-deploy-workflow-checks@417a8be2b42716811f3b21b5afc3cd8a6ffe1d04 # master
         with:
           checkly-api-key: ${{ secrets.checkly_api_key }}
           checkly-account-id: ${{ secrets.checkly_account_id }}
@@ -657,7 +657,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: extract latest commits
         run: |
           echo "diff_commits<<EOF" >> $GITHUB_ENV

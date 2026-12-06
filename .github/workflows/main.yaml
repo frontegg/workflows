@@ -120,7 +120,7 @@ jobs:
     name: Build Image and deploy
     if: true # ${{ needs.check-changes.outputs.code_change == 'true' }}
     # needs: [ check-changes ]
-    uses: frontegg/workflows/.github/workflows/main-with-image.yaml@master
+    uses: frontegg/workflows/.github/workflows/main-with-image.yaml@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
     with:
       tag: ${{ inputs.tag }}
       repository_name: ${{ inputs.repository_name }}
@@ -154,7 +154,7 @@ jobs:
 #    name: Deploy
 #    if: ${{ needs.check-changes.outputs.code_change == 'false' && needs.check-changes.outputs.chart_change == 'true' }}
 #    needs: [ check-changes ]
-#    uses: frontegg/workflows/.github/workflows/main-without-image.yaml@master
+#    uses: frontegg/workflows/.github/workflows/main-without-image.yaml@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
 #    with:
 #      tag: ${{ inputs.tag }}
 #      repository_name: ${{ inputs.repository_name }}

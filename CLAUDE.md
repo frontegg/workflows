@@ -19,7 +19,7 @@ workflows themselves. Treat every change to master as a production change.
 | `.github/workflows/*.yaml` | Reusable workflows (`on: workflow_call`), called by service repos |
 | `.github/shared-actions/*/action.yaml` | Composite actions, consumed by local path |
 | `.github/archive/` | Retired workflows, kept for reference — not referenced by anything |
-| `.github/CODEOWNERS` | `@devops` owns everything; all PRs need their review |
+| `.github/CODEOWNERS` | `@frontegg/devops` owns everything (`*`); enforced only if branch protection requires code owner review |
 
 Two files are dead weight and safe to ignore:
 `.github/shared-actions/build-publish-image/old.yaml` and everything in
@@ -43,14 +43,22 @@ local path, so any job that calls one must first check this repo out into
   with:
     repository: frontegg/workflows
     path: workflows
-    ref: ${{ inputs.workflows_version }}
+    ref: ${{ inputs.workflows_version || job.workflow_sha }}
 - uses: ./workflows/.github/shared-actions/tag-versions
 ```
 
 Forgetting that checkout step is the most common failure when adding a shared
-action to a job. Note the asymmetry: the checkout honors `workflows_version`,
-but the `uses:` line at workflow level is pinned to `@master` — pinning a
-version only affects the composite actions, not the reusable workflows.
+action to a job. Without `workflows_version` the checkout uses
+`job.workflow_sha`, the commit of the reusable workflow that defines the job,
+so composite actions match the workflow that runs them. actionlint 1.7.12 does
+not know `job.workflow_sha` yet and reports it as undefined; that finding is
+expected.
+
+Nested calls from one reusable workflow in this repo to another, and to other
+first-party repos, are pinned to a commit SHA with a `# master` / `# main`
+comment. After a change to a nested workflow or to `update-status` reaches
+master, bump those SHAs in a follow-up PR, or the callers keep running the old
+commit.
 
 ## How deployment actually works
 
@@ -140,8 +148,10 @@ There is no local test suite. Options, in order of preference:
 
 1. `actionlint` for syntax and expression errors.
 2. Push the branch and call it from a consumer repo with
-   `uses: frontegg/workflows/.github/workflows/<file>@<your-branch>` and
-   `workflows_version: <your-branch>` so the shared-action checkout matches.
+   `uses: frontegg/workflows/.github/workflows/<file>@<your-branch>`. The
+   shared-action checkout follows the branch on its own. Nested reusable
+   workflows still run their pinned SHA, so to test a nested change, point
+   that pin at your branch's commit too.
 3. For venv changes, trigger `start-venv` from a service repo on your branch.
 
 Never validate by merging to master first.

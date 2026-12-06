@@ -112,7 +112,7 @@ jobs:
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
       - name: "Update trigger status"
-        uses: frontegg/workflows/.github/shared-actions/update-status@master
+        uses: frontegg/workflows/.github/shared-actions/update-status@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
         if: ${{ inputs.dispatch_id }}
         with:
           token: ${{ steps.create_bot_token.outputs.token }}
@@ -414,7 +414,7 @@ jobs:
           owner: ${{ github.repository_owner }}
       - name: "trigger failure status"
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-        uses: frontegg/workflows/.github/shared-actions/update-status@master
+        uses: frontegg/workflows/.github/shared-actions/update-status@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
         with:
           token: ${{ steps.create_bot_token.outputs.token }}
           dispatch_id: ${{ inputs.dispatch_id }}
@@ -422,7 +422,7 @@ jobs:
           description: 'E2E Tests Failed'
       - name: "trigger success status"
         if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
-        uses: frontegg/workflows/.github/shared-actions/update-status@master
+        uses: frontegg/workflows/.github/shared-actions/update-status@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
         with:
           token: ${{ steps.create_bot_token.outputs.token }}
           dispatch_id: ${{ inputs.dispatch_id }}

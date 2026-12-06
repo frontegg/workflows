@@ -52,7 +52,7 @@ jobs:
   start-venv:
     name: Start venv
     if: ${{ inputs.build_image == false }}
-    uses: frontegg/workflows/.github/workflows/start-venv.yaml@master
+    uses: frontegg/workflows/.github/workflows/start-venv.yaml@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
     with:
       volatileEnvironment: true
       disableDashboard: true
@@ -61,7 +61,7 @@ jobs:
   start-venv-with-image:
     name: Build image and start venv
     if: ${{ inputs.build_image == true }}
-    uses: frontegg/workflows/.github/workflows/build-docker-start-venv.yaml@master
+    uses: frontegg/workflows/.github/workflows/build-docker-start-venv.yaml@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
     with:
       volatileEnvironment: true
       disableDashboard: true
@@ -124,7 +124,7 @@ jobs:
     if: |
       always() &&
       (needs.prepare-params.outputs.environmentId)
-    uses: frontegg/workflows/.github/workflows/remove-single-venv.yaml@master
+    uses: frontegg/workflows/.github/workflows/remove-single-venv.yaml@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
     with:
       venvId: ${{ needs.prepare-params.outputs.environmentId }}
     secrets:
