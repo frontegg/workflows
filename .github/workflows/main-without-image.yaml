@@ -75,7 +75,7 @@ jobs:
       short_sha: ${{ steps.short-sha.outputs.short_sha }}
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
@@ -105,14 +105,14 @@ jobs:
       - params
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.admin_github_token }}
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
@@ -139,14 +139,14 @@ jobs:
       - deploy-to-staging
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.admin_github_token }}
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
@@ -167,7 +167,7 @@ jobs:
         run: echo "secret=${{ secrets.slack_production_webhook }}" >> $GITHUB_OUTPUT
       - name: Notify Slack on deployment
         if: steps.secret.outputs.secret
-        uses: rtCamp/action-slack-notify@v2
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_CHANNEL: Production
           SLACK_COLOR: ${{ job.status }}
@@ -188,14 +188,14 @@ jobs:
       - deploy-to-australia
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.admin_github_token }}
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
@@ -216,7 +216,7 @@ jobs:
         run: echo "secret=${{ secrets.slack_production_webhook }}" >> $GITHUB_OUTPUT
       - name: Notify Slack on deployment
         if:  steps.secret.outputs.secret
-        uses: rtCamp/action-slack-notify@v2
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_CHANNEL: Production
           SLACK_COLOR: ${{ job.status }}
@@ -237,14 +237,14 @@ jobs:
       - deploy-to-us
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.admin_github_token }}
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
@@ -265,7 +265,7 @@ jobs:
         run: echo "secret=${{ secrets.slack_production_webhook }}" >> $GITHUB_OUTPUT
       - name: Notify Slack on deployment
         if: steps.secret.outputs.secret
-        uses: rtCamp/action-slack-notify@v2
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_CHANNEL: Production
           SLACK_COLOR: ${{ job.status }}

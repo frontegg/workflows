@@ -104,7 +104,7 @@ jobs:
       short_sha: ${{ steps.short-sha.outputs.short_sha }}
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
@@ -131,23 +131,23 @@ jobs:
     needs: [params]
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.admin_github_token }}
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
           ref: ${{ inputs.workflows_version }}
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           username: ${{ secrets.docker_hub_user }}
           password: ${{ secrets.docker_hub_password }}
@@ -182,7 +182,7 @@ jobs:
         run: echo Tag/SHA ${{ needs.params.outputs.short_sha }}
         shell: bash
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
@@ -217,19 +217,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/${{ inputs.repository_name }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.admin_github_token }}
           path: code
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
           ref: ${{ inputs.workflows_version }}
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
         with:
           working-directory: code
@@ -268,7 +268,7 @@ jobs:
           echo "::error Deployments are not allowed at this time. It's probably Raz's fault"
           exit 1
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
@@ -277,7 +277,7 @@ jobs:
           fetch-depth: 2
           token: ${{ secrets.admin_github_token }}
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
@@ -306,7 +306,7 @@ jobs:
         run: echo "secret=${{ secrets.slack_production_webhook }}" >> $GITHUB_OUTPUT
       - name: Notify Slack on deployment
         if: steps.secret.outputs.secret
-        uses: rtCamp/action-slack-notify@v2
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_CHANNEL: Production
           SLACK_COLOR: ${{ job.status }}
@@ -370,14 +370,14 @@ jobs:
           exit 1
 
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
           ref: ${{ inputs.workflows_version }}
       - name: Checkout Stress Tests
         if: inputs.run_stress_tests
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: 'frontegg/stress-tests'
           path: stress-tests
@@ -395,7 +395,7 @@ jobs:
           app_version: ${{ needs.params.outputs.short_sha }}
       - name: Setup K6
         if: inputs.run_stress_tests && steps.stress-gate.outputs.covered != 'true'
-        uses: grafana/setup-k6-action@v1
+        uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
       - name: Run Stress Tests
         id: stress-tests
         if: inputs.run_stress_tests && steps.stress-gate.outputs.covered != 'true'
@@ -442,7 +442,7 @@ jobs:
           echo "Please check the workflow logs."
           exit 1
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
@@ -485,7 +485,7 @@ jobs:
         run: echo "secret=${{ secrets.slack_production_webhook }}" >> $GITHUB_OUTPUT
       - name: Notify Slack on deployment
         if: steps.secret.outputs.secret
-        uses: rtCamp/action-slack-notify@v2
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_CHANNEL: Production
           SLACK_COLOR: ${{ job.status }}
@@ -547,7 +547,7 @@ jobs:
           exit 1
 
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
@@ -556,7 +556,7 @@ jobs:
           fetch-tags: true
           fetch-depth: 2
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
@@ -585,7 +585,7 @@ jobs:
         run: echo "secret=${{ secrets.slack_production_webhook }}" >> $GITHUB_OUTPUT
       - name: Notify Slack on deployment
         if: steps.secret.outputs.secret
-        uses: rtCamp/action-slack-notify@v2
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_CHANNEL: Production
           SLACK_COLOR: ${{ job.status }}
@@ -644,7 +644,7 @@ jobs:
           echo "Original Failure Message: ${{ steps.pre-deployment-validator.outcome == 'failure' && steps.pre-deployment-validator.conclusion == 'failure' }}"
           exit 1
       - name: Checkout ${{ inputs.repository_name }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: code
           repository: frontegg/${{ inputs.repository_name }}
@@ -653,7 +653,7 @@ jobs:
           fetch-tags: true
           fetch-depth: 2
       - name: Checkout workflows
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: frontegg/workflows
           path: workflows
@@ -682,7 +682,7 @@ jobs:
         run: echo "secret=${{ secrets.slack_production_webhook }}" >> $GITHUB_OUTPUT
       - name: Notify Slack on deployment
         if: steps.secret.outputs.secret
-        uses: rtCamp/action-slack-notify@v2
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_CHANNEL: Production
           SLACK_COLOR: ${{ job.status }}

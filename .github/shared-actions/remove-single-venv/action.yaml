@@ -19,13 +19,13 @@ runs:
   using: "composite"
   steps:
     - name: Checkout Venv Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
         repository: 'frontegg/venv'
         path: venv
         token: ${{ inputs.admin_github_token }}
     - name: Checkout Venv Actions
-      uses: actions/checkout@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
         repository: 'frontegg/venv-actions'
         path: venv-actions
@@ -38,7 +38,7 @@ runs:
         venvId: ${{ inputs.venvId }}
         gracePeriodInMinutes: ${{ inputs.gracePeriodInMinutes }}
     - name: Add changes and push venv files
-      uses: EndBug/add-and-commit@v9
+      uses: EndBug/add-and-commit@a94899bca583c204427a224a7af87c02f9b325d5 # v9.1.4
       with:
         author_name: 'Automation'
         message: venv ${{ inputs.venvId }} removed
