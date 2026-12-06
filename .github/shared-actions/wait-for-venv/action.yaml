@@ -2,7 +2,7 @@ name: Wait for venv
 description: Wait for venv to be ready
 inputs:
   argocd_password:
-    description: "Admin github token"
+    description: "ArgoCD admin password, used only by the login step"
     required: true
   environmentId:
     description: "Set the created venv id"
@@ -23,15 +23,17 @@ runs:
         sleep 4m
       shell: bash
 
-    - uses: clowdhaus/argo-cd-action/@main
+    - uses: clowdhaus/argo-cd-action@946f488cf2607049c2e6ca86902ac50783927ec1 # v4.2.0
       with:
         command: version
         options: --client
         version: 3.1.7
 
     - name: Login to local argocd server
-      run: argocd login argocd-server.argocd.svc.cluster.local --username admin --password ${{ inputs.argocd_password }} --insecure --plaintext
+      run: argocd login argocd-server.argocd.svc.cluster.local --username admin --password "$ARGOCD_PASSWORD" --insecure --plaintext
       shell: bash
+      env:
+        ARGOCD_PASSWORD: ${{ inputs.argocd_password }}
 
     - name: Wait for venv to be ready
       run: |
@@ -40,12 +42,7 @@ runs:
         argocd app wait -l venv=${{ inputs.environmentId }} --health --timeout 1200
       shell: bash
 
-    #    - uses: clowdhaus/argo-cd-action/@main
-    #      name: Wait for venv to be ready
-    #      with:
-    #        version: 2.7.3
-    #        command: app wait -l venv=${{ inputs.environmentId }} --timeout ${{ inputs.waitTimeout }}
     - name: Check access to the environment
-      uses: mydea/action-wait-for-api@v1
+      uses: mydea/action-wait-for-api@e78339fa3ba363abb904fefb0b9aba4a3f54da5e # v1
       with:
         url: ${{ inputs.apiUrl }}/test
