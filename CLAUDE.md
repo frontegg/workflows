@@ -95,6 +95,7 @@ Gates that can block a deploy:
 - **Checkly** — `frontegg/pre-deploy-workflow-checks` runs against staging
   before AU. Disable with `run_checkly_validation: false`.
 - **k6 stress tests** — pulled from `frontegg/stress-tests`, run before AU.
+  Needs the `STRESS_TEST_CLIENT_ID` and `STRESS_TEST_CLIENT_SECRET` secrets.
   Disable with `run_stress_tests: false`.
 
 ## venv (virtual environments)

@@ -95,6 +95,12 @@ on:
       checkly_account_id:
         description: "Checkly account ID"
         required: true
+      stress_test_client_id:
+        description: "Staging M2M client ID for the k6 stress tests. Required when run_stress_tests is true."
+        required: false
+      stress_test_client_secret:
+        description: "Staging M2M secret for the k6 stress tests. Required when run_stress_tests is true."
+        required: false
 
 jobs:
   params:
@@ -375,6 +381,16 @@ jobs:
           repository: frontegg/workflows
           path: workflows
           ref: ${{ inputs.workflows_version }}
+      - name: Check stress test credentials
+        if: inputs.run_stress_tests
+        env:
+          STRESS_TEST_CLIENT_ID: ${{ secrets.stress_test_client_id }}
+          STRESS_TEST_CLIENT_SECRET: ${{ secrets.stress_test_client_secret }}
+        run: |
+          if [ -z "$STRESS_TEST_CLIENT_ID" ] || [ -z "$STRESS_TEST_CLIENT_SECRET" ]; then
+            echo "::error::Stress tests need the STRESS_TEST_CLIENT_ID and STRESS_TEST_CLIENT_SECRET secrets. Pass them to main.yaml, or set run_stress_tests: false."
+            exit 1
+          fi
       - name: Checkout Stress Tests
         if: inputs.run_stress_tests
         uses: actions/checkout@v4
@@ -408,8 +424,8 @@ jobs:
           K6_PROMETHEUS_RW_SERVER_URL: http://vmagent-vm.observability.svc:8429/api/v1/write
           K6_PROMETHEUS_RW_TREND_AS_NATIVE_HISTOGRAM: false
           K6_PROMETHEUS_RW_TREND_STATS: p(99),p(90),avg,min,max
-          CLIENT_ID: 3e17e4b7-629c-4f76-8230-9923c2098af3
-          SECRET: f0b820ff-0534-4af9-aa66-967f4a539ff5
+          CLIENT_ID: ${{ secrets.stress_test_client_id }}
+          SECRET: ${{ secrets.stress_test_client_secret }}
           ROLE_IDS: 0aef1e4b-6a1d-41e8-99b2-87e9c9495d3e
           VENDOR_HOST: https://fronteggers.stg.frontegg.com
           API_BASE_URL: ${{ env.STRESS_API_BASE_URL }}
