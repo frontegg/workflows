@@ -90,6 +90,12 @@ on:
       CHECKLY_ACCOUNT_ID:
         description: "Checkly account ID"
         required: true
+      STRESS_TEST_CLIENT_ID:
+        description: "Staging M2M client ID for the k6 stress tests. Required when run_stress_tests is true."
+        required: false
+      STRESS_TEST_CLIENT_SECRET:
+        description: "Staging M2M secret for the k6 stress tests. Required when run_stress_tests is true."
+        required: false
 
 jobs:
   #  check-changes:
@@ -149,6 +155,8 @@ jobs:
       split_eval_key: ${{ secrets.SPLIT_EVAL_KEY }}
       checkly_api_key: ${{ secrets.CHECKLY_API_KEY }}
       checkly_account_id: ${{ secrets.CHECKLY_ACCOUNT_ID }}
+      stress_test_client_id: ${{ secrets.STRESS_TEST_CLIENT_ID }}
+      stress_test_client_secret: ${{ secrets.STRESS_TEST_CLIENT_SECRET }}
       
 #  main-without-image:
 #    name: Deploy
