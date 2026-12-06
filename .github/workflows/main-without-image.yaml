@@ -116,7 +116,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: 'Deploy to staging'
         uses: ./workflows/.github/shared-actions/tag-versions
         with:
@@ -150,7 +150,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: 'Deploy to Production AU'
         uses: ./workflows/.github/shared-actions/tag-versions
         with:
@@ -199,7 +199,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: 'Deploy to Production US'
         uses: ./workflows/.github/shared-actions/tag-versions
         with:
@@ -248,7 +248,7 @@ jobs:
         with:
           repository: frontegg/workflows
           path: workflows
-          ref: ${{ inputs.workflows_version }}
+          ref: ${{ inputs.workflows_version || job.workflow_sha }}
       - name: 'Deploy to Production Global'
         uses: ./workflows/.github/shared-actions/tag-versions
         with:

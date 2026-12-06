@@ -88,7 +88,7 @@ permissions:
 jobs:
   start-venv:
     name: Start venv
-    uses: frontegg/workflows/.github/workflows/start-venv.yaml@master
+    uses: frontegg/workflows/.github/workflows/start-venv.yaml@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
     with:
       volatileEnvironment: true
       triggerSlack: false
@@ -119,7 +119,7 @@ jobs:
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
       - name: "Update trigger status"
-        uses: frontegg/workflows/.github/shared-actions/update-status@master
+        uses: frontegg/workflows/.github/shared-actions/update-status@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
         if: ${{ inputs.dispatch_id }}
         with:
           token: ${{ steps.create_bot_token.outputs.token }}
@@ -132,7 +132,7 @@ jobs:
     if: |
       always() &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
-    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@master
+    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@8eca8d6f7e21b928909a95353e9d92b84f067a96 # master
     with:
       server_url: ${{ needs.prepare-params.outputs.apiUrl }}
       portal_url: ${{ needs.prepare-params.outputs.portalUrl }}
@@ -154,7 +154,7 @@ jobs:
     if: |
       always() &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
-    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@master
+    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@8eca8d6f7e21b928909a95353e9d92b84f067a96 # master
     with:
       server_url: ${{ needs.prepare-params.outputs.apiUrl }}
       portal_url: ${{ needs.prepare-params.outputs.portalUrl }}
@@ -175,7 +175,7 @@ jobs:
     if: |
       inputs.run_identity_auth_path && always() &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
-    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@master
+    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@8eca8d6f7e21b928909a95353e9d92b84f067a96 # master
     with:
       server_url: ${{ needs.prepare-params.outputs.apiUrl }}
       portal_url: ${{ needs.prepare-params.outputs.portalUrl }}
@@ -197,7 +197,7 @@ jobs:
     if: |
       inputs.run_identity_auth_path && always() &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
-    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@master
+    uses: frontegg/e2e-system-tests/.github/workflows/execute-test-command.yaml@8eca8d6f7e21b928909a95353e9d92b84f067a96 # master
     with:
       server_url: ${{ needs.prepare-params.outputs.apiUrl }}
       portal_url: ${{ needs.prepare-params.outputs.portalUrl }}
@@ -227,7 +227,7 @@ jobs:
           owner: ${{ github.repository_owner }}
       - name: "trigger failure status"
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-        uses: frontegg/workflows/.github/shared-actions/update-status@master
+        uses: frontegg/workflows/.github/shared-actions/update-status@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
         with:
           token: ${{ steps.create_bot_token.outputs.token }}
           dispatch_id: ${{ inputs.dispatch_id }}
@@ -235,7 +235,7 @@ jobs:
           description: 'Failed | Api Tests: ${{ needs.run-api-test.result }} | E2E Tests: ${{ needs.run-e2e-test.result }} | Identity Api: ${{ needs.run-api-test-identity.result }} | Identity E2E: ${{ needs.run-e2e-test-identity.result }}'
       - name: "trigger success status"
         if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
-        uses: frontegg/workflows/.github/shared-actions/update-status@master
+        uses: frontegg/workflows/.github/shared-actions/update-status@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
         with:
           token: ${{ steps.create_bot_token.outputs.token }}
           dispatch_id: ${{ inputs.dispatch_id }}
@@ -252,7 +252,7 @@ jobs:
       !contains(needs.run-e2e-test.result, 'failure') &&
       !contains(needs.run-api-test-identity.result, 'failure') &&
       !contains(needs.run-e2e-test-identity.result, 'failure')
-    uses: frontegg/workflows/.github/workflows/remove-single-venv.yaml@master
+    uses: frontegg/workflows/.github/workflows/remove-single-venv.yaml@3db2f2c0266435edb973d84dc54e53311d8190b5 # master
     with:
       venvId: ${{ needs.prepare-params.outputs.environmentId }}
       gracePeriodInMinutes: "${{ (needs.start-venv.result == 'failure') && '15' || '0' }}"

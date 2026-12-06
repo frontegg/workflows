@@ -45,6 +45,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: frontegg/workflows
+          ref: ${{ job.workflow_sha }}
           path: workflows
           clean: false
       - name: Aggressive cleanup
