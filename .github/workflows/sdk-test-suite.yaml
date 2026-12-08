@@ -83,12 +83,7 @@ env:
   AWS_REGION: "us-east-1"
 
 permissions:
-  id-token: write
   contents: read
-  issues: read
-  checks: write
-  statuses: write
-  pull-requests: write
   
 jobs:
   prepare-params:
@@ -105,12 +100,13 @@ jobs:
           echo "apiUrl=https://api.stg.frontegg.com" >> $GITHUB_OUTPUT
           echo "portalUrl=https://portal.stg.frontegg.com" >> $GITHUB_OUTPUT
       - id: create_bot_token
-        name: Create bot token
-        uses: actions/create-github-app-token@v2
+        name: Create status token
+        if: ${{ inputs.dispatch_id }}
+        uses: frontegg/workflows/.github/shared-actions/create-status-token@master
         with:
-          app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
-          private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
-          owner: ${{ github.repository_owner }}
+          app_id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private_key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          dispatch_id: ${{ inputs.dispatch_id }}
       - name: "Update trigger status"
         uses: frontegg/workflows/.github/shared-actions/update-status@master
         if: ${{ inputs.dispatch_id }}
@@ -123,6 +119,12 @@ jobs:
     name: "Run E2E tests ${{ inputs.client_framework || 'react' }}@${{ inputs.client_framework_version || inputs.react_version }}"
     if: inputs.client_framework != 'nextjs'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      checks: write
+      pull-requests: write
+      issues: read
     needs: [ prepare-params ]
     strategy:
       fail-fast: false
@@ -137,6 +139,16 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
+          repositories: e2e-system-tests
+          permission-contents: read
+      - id: create_status_token
+        name: Create status token
+        if: ${{ inputs.dispatch_id }}
+        uses: frontegg/workflows/.github/shared-actions/create-status-token@master
+        with:
+          app_id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private_key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          dispatch_id: ${{ inputs.dispatch_id }}
       - name: Checkout codes
         uses: actions/checkout@v4
         with:
@@ -184,7 +196,7 @@ jobs:
           react_version: ${{ inputs.react_version }} # deprecated
           client_framework: ${{ inputs.client_framework }}
           client_framework_version: ${{ inputs.client_framework_version }}
-          bot_token: ${{ steps.create_bot_token.outputs.token }}
+          bot_token: ${{ steps.create_status_token.outputs.token }}
           environment: "staging"
           frontegg_client_id: ${{ secrets.FRONTEGG_STG_CLIENT_ID }}
           frontegg_secret: ${{ secrets.FRONTEGG_STG_SECRET }}
@@ -195,6 +207,12 @@ jobs:
     name: "Run E2E tests ${{ inputs.client_framework }}@${{ inputs.client_framework_version || inputs.react_version }}"
     if: inputs.client_framework == 'nextjs'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      checks: write
+      pull-requests: write
+      issues: read
     needs: [ prepare-params ]
     continue-on-error: true
     strategy:
@@ -208,6 +226,16 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
+          repositories: e2e-system-tests
+          permission-contents: read
+      - id: create_status_token
+        name: Create status token
+        if: ${{ inputs.dispatch_id }}
+        uses: frontegg/workflows/.github/shared-actions/create-status-token@master
+        with:
+          app_id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private_key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          dispatch_id: ${{ inputs.dispatch_id }}
       - name: Checkout codes
         uses: actions/checkout@v4
         with:
@@ -255,7 +283,7 @@ jobs:
           react_version: ${{ inputs.react_version }} # deprecated
           client_framework: ${{ inputs.client_framework }}
           client_framework_version: ${{ inputs.client_framework_version }}
-          bot_token: ${{ steps.create_bot_token.outputs.token }}
+          bot_token: ${{ steps.create_status_token.outputs.token }}
           environment: "staging"
           frontegg_client_id: ${{ secrets.FRONTEGG_STG_CLIENT_ID }}
           frontegg_secret: ${{ secrets.FRONTEGG_STG_SECRET }}
@@ -265,6 +293,12 @@ jobs:
     name: "Run Admin Box tests ${{ inputs.client_framework || 'react' }}@${{ inputs.client_framework_version || inputs.react_version }}"
     if: inputs.client_framework != 'nextjs'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      checks: write
+      pull-requests: write
+      issues: read
     needs: [ prepare-params ]
     strategy:
       fail-fast: false
@@ -279,6 +313,16 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
+          repositories: e2e-system-tests
+          permission-contents: read
+      - id: create_status_token
+        name: Create status token
+        if: ${{ inputs.dispatch_id }}
+        uses: frontegg/workflows/.github/shared-actions/create-status-token@master
+        with:
+          app_id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private_key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          dispatch_id: ${{ inputs.dispatch_id }}
       - name: Checkout codes
         uses: actions/checkout@v4
         with:
@@ -327,7 +371,7 @@ jobs:
           react_version: ${{ inputs.react_version }} # deprecated
           client_framework: ${{ inputs.client_framework }}
           client_framework_version: ${{ inputs.client_framework_version }}
-          bot_token: ${{ steps.create_bot_token.outputs.token }}
+          bot_token: ${{ steps.create_status_token.outputs.token }}
           environment: "staging"
           frontegg_client_id: ${{ secrets.FRONTEGG_STG_CLIENT_ID }}
           frontegg_secret: ${{ secrets.FRONTEGG_STG_SECRET }}
@@ -338,6 +382,12 @@ jobs:
     name: "Run Login Box tests ${{ inputs.client_framework || 'react' }}@${{ inputs.client_framework_version || inputs.react_version }}"
     if: inputs.client_framework != 'nextjs'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      checks: write
+      pull-requests: write
+      issues: read
     needs: [ prepare-params ]
     steps:
       - id: create_bot_token
@@ -347,6 +397,16 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
+          repositories: e2e-system-tests
+          permission-contents: read
+      - id: create_status_token
+        name: Create status token
+        if: ${{ inputs.dispatch_id }}
+        uses: frontegg/workflows/.github/shared-actions/create-status-token@master
+        with:
+          app_id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private_key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          dispatch_id: ${{ inputs.dispatch_id }}
       - name: Checkout codes
         uses: actions/checkout@v4
         with:
@@ -394,7 +454,7 @@ jobs:
           react_version: ${{ inputs.react_version }} # deprecated
           client_framework: ${{ inputs.client_framework }}
           client_framework_version: ${{ inputs.client_framework_version }}
-          bot_token: ${{ steps.create_bot_token.outputs.token }}
+          bot_token: ${{ steps.create_status_token.outputs.token }}
           environment: "staging"
           frontegg_client_id: ${{ secrets.FRONTEGG_STG_CLIENT_ID }}
           frontegg_secret: ${{ secrets.FRONTEGG_STG_SECRET }}
@@ -406,12 +466,12 @@ jobs:
     if: ${{ always() && inputs.dispatch_id }}
     steps:
       - id: create_bot_token
-        name: Create bot token
-        uses: actions/create-github-app-token@v2
+        name: Create status token
+        uses: frontegg/workflows/.github/shared-actions/create-status-token@master
         with:
-          app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
-          private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
-          owner: ${{ github.repository_owner }}
+          app_id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private_key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          dispatch_id: ${{ inputs.dispatch_id }}
       - name: "trigger failure status"
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         uses: frontegg/workflows/.github/shared-actions/update-status@master

@@ -1,0 +1,38 @@
+name: Create commit status token
+description: Creates a GitHub App token that can only write commit statuses on an allowed repository named in dispatch_id
+inputs:
+  app_id:
+    description: "GitHub App id"
+    required: true
+  private_key:
+    description: "GitHub App private key"
+    required: true
+  dispatch_id:
+    description: "Dispatch id (repo/sha)"
+    required: true
+outputs:
+  token:
+    description: "Installation token scoped to the dispatch repository with statuses write; empty when the status target is not authorized"
+    value: ${{ steps.status_token.outputs.token }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Authorize status target
+      id: target
+      shell: bash
+      env:
+        DISPATCH_ID: ${{ inputs.dispatch_id }}
+        STATUS_OWNER: ${{ github.repository_owner }}
+        RUN_ACTOR: ${{ github.actor }}
+      run: bash "$GITHUB_ACTION_PATH/../status-target/authorize.sh"
+    - name: Create status token
+      id: status_token
+      if: ${{ steps.target.outputs.authorized == 'true' }}
+      uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+      with:
+        app-id: ${{ inputs.app_id }}
+        private-key: ${{ inputs.private_key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ steps.target.outputs.repository }}
+        permission-statuses: write

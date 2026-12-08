@@ -61,12 +61,7 @@ on:
         required: true
 
 permissions:
-  id-token: write
   contents: read
-  issues: read
-  checks: write
-  statuses: write
-  pull-requests: write
 
 jobs:
   start-venv:

@@ -63,12 +63,7 @@ env:
   AWS_REGION: "us-east-1"
 
 permissions:
-  id-token: write
   contents: read
-  issues: read
-  checks: write
-  statuses: write
-  pull-requests: write
   
 jobs:
   start-venv:
@@ -96,12 +91,13 @@ jobs:
           echo "apiUrl=${{ needs.start-venv.outputs.apiUrl }}" >> $GITHUB_OUTPUT
           echo "portalUrl=${{ needs.start-venv.outputs.portalUrl }}" >> $GITHUB_OUTPUT
       - id: create_bot_token
-        name: Create bot token
-        uses: actions/create-github-app-token@v2
+        name: Create status token
+        if: ${{ inputs.dispatch_id }}
+        uses: frontegg/workflows/.github/shared-actions/create-status-token@master
         with:
-          app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
-          private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
-          owner: ${{ github.repository_owner }}
+          app_id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private_key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          dispatch_id: ${{ inputs.dispatch_id }}
       - name: "Update trigger status"
         uses: frontegg/workflows/.github/shared-actions/update-status@master
         if: ${{ inputs.dispatch_id }}
