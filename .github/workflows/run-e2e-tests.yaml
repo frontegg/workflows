@@ -48,6 +48,9 @@ on:
       description: Set the e2e-api tests branch tag
       default: master
 
+permissions:
+  contents: read
+
 jobs:
   start-venv:
     name: Start venv
@@ -88,6 +91,11 @@ jobs:
 
   run-e2e-test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+      issues: read
     needs: [ prepare-params ]
     if: |
       always() &&
@@ -100,6 +108,7 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
+          repositories: e2e-system-tests
           permission-contents: read
       - name: Checkout codes
         uses: actions/checkout@v4

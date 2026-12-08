@@ -2,8 +2,12 @@ name: Start Venv using venv-builder via venv-actions
 description: Starting or updating frontegg virtual environment on dev cluster
 inputs:
   admin_github_token:
-    description: 'Admin github token'
+    description: 'Token that can push to frontegg/venv and read frontegg/venv-actions'
     required: true
+  branch_lookup_token:
+    description: 'Read-only token used to resolve service branches; defaults to admin_github_token'
+    required: false
+    default: ''
   volatileEnvironment:
     description: "See workflow"
     required: true
@@ -73,7 +77,7 @@ runs:
       uses: ./venv-actions/actions/venv-builder
       id: venv-actions
       with:
-        githubToken: ${{ inputs.admin_github_token }}
+        githubToken: ${{ inputs.branch_lookup_token || inputs.admin_github_token }}
         volatileEnvironment: ${{ inputs.volatileEnvironment }}
         envDomain: ${{ inputs.envDomain }}
         terminationProtection: ${{ inputs.terminationProtection }}

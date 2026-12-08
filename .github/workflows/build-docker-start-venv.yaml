@@ -81,6 +81,9 @@ on:
       portalUrl:
         value: ${{ jobs.start-venv.outputs.portalUrl }}
         description: 'Outputs the portalUrl of the newly created venv'
+permissions:
+  contents: read
+
 jobs:
   start-venv:
     concurrency: start-venv
@@ -99,7 +102,16 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
+          repositories: venv,venv-actions
           permission-contents: write
+      - id: create_branch_lookup_token
+        name: Create branch lookup token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: read
       - name: Checkout Workflows
         uses: actions/checkout@v4
         with:
@@ -110,6 +122,7 @@ jobs:
         id: venv-actions
         with:
           admin_github_token: ${{ steps.create_bot_token.outputs.token }}
+          branch_lookup_token: ${{ steps.create_branch_lookup_token.outputs.token }}
           volatileEnvironment: ${{ inputs.volatileEnvironment }}
           envDomain: ${{ inputs.envDomain }}
           terminationProtection: ${{ inputs.terminationProtection }}
@@ -142,14 +155,6 @@ jobs:
       matrix: ${{ fromJSON(needs.start-venv.outputs.commits) }}
     runs-on: ubuntu-latest
     steps:
-      - id: create_bot_token
-        name: Create bot token
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
-          private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: read
       - name: Display Commit name ${{ matrix.commits }}
         run: |
           echo Building ${{ matrix.commits }} docker
@@ -166,6 +171,15 @@ jobs:
             const result = { repository: splitString[0], hash: splitString[1], image: `frontegg/${splitString[0]}:venv-${splitString[1].substring(0, 7)}` };
             console.log(`result: ${JSON.stringify(result)}`);
             return result;
+      - id: create_bot_token
+        name: Create bot token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ fromJSON(steps.params.outputs.result).repository }}
+          permission-contents: read
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
@@ -285,6 +299,7 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
+          repositories: venv,venv-actions
           permission-contents: write
       - name: Checkout Workflows
         uses: actions/checkout@v4

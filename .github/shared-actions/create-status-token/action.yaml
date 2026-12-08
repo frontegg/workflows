@@ -1,0 +1,40 @@
+name: Create commit status token
+description: Creates a GitHub App token that can only write commit statuses on the repository named in dispatch_id
+inputs:
+  app_id:
+    description: "GitHub App id"
+    required: true
+  private_key:
+    description: "GitHub App private key"
+    required: true
+  dispatch_id:
+    description: "Dispatch id (repo/sha)"
+    required: true
+outputs:
+  token:
+    description: "Installation token scoped to the dispatch repository with statuses write"
+    value: ${{ steps.status_token.outputs.token }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Parse dispatch id
+      id: dispatch
+      shell: bash
+      env:
+        DISPATCH_ID: ${{ inputs.dispatch_id }}
+      run: |
+        if [[ ! "$DISPATCH_ID" =~ ^([A-Za-z0-9_.-]+)/([0-9a-fA-F]{7,40})$ ]]; then
+          echo "::error::dispatch_id must be <repository>/<commit sha>"
+          exit 1
+        fi
+        echo "repository=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+    - name: Create status token
+      id: status_token
+      uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+      with:
+        app-id: ${{ inputs.app_id }}
+        private-key: ${{ inputs.private_key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ steps.dispatch.outputs.repository }}
+        permission-statuses: write
