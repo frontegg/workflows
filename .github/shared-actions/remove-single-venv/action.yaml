@@ -2,8 +2,12 @@ name: Remove Venv
 description: This action will remove a single venv by id
 inputs:
   admin_github_token:
-    description: 'Admin github token'
+    description: 'Token that can push to frontegg/venv'
     required: true
+  read_token:
+    description: 'Read-only token used to check out frontegg/venv-actions; defaults to admin_github_token'
+    required: false
+    default: ''
   venvRepoDirectory:
     description: "See workflow"
     required: true
@@ -29,7 +33,7 @@ runs:
       with:
         repository: 'frontegg/venv-actions'
         path: venv-actions
-        token: ${{ inputs.admin_github_token }}
+        token: ${{ inputs.read_token || inputs.admin_github_token }}
     - name: Run venv builder
       uses: ./venv-actions/actions/single-venv-remover
       id: venv-actions

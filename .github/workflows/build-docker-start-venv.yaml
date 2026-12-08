@@ -102,10 +102,10 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
-          repositories: venv,venv-actions
+          repositories: venv
           permission-contents: write
-      - id: create_branch_lookup_token
-        name: Create branch lookup token
+      - id: create_read_token
+        name: Create read token
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
@@ -122,7 +122,7 @@ jobs:
         id: venv-actions
         with:
           admin_github_token: ${{ steps.create_bot_token.outputs.token }}
-          branch_lookup_token: ${{ steps.create_branch_lookup_token.outputs.token }}
+          read_token: ${{ steps.create_read_token.outputs.token }}
           volatileEnvironment: ${{ inputs.volatileEnvironment }}
           envDomain: ${{ inputs.envDomain }}
           terminationProtection: ${{ inputs.terminationProtection }}
@@ -299,8 +299,17 @@ jobs:
           app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
           private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
           owner: ${{ github.repository_owner }}
-          repositories: venv,venv-actions
+          repositories: venv
           permission-contents: write
+      - id: create_venv_actions_token
+        name: Create venv-actions read token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_FRONTEGG_BOT_APP_ID }}
+          private-key: ${{ secrets.GH_FRONTEGG_BOT_APP_SECRET }}
+          owner: ${{ github.repository_owner }}
+          repositories: venv-actions
+          permission-contents: read
       - name: Checkout Workflows
         uses: actions/checkout@v4
         with:
@@ -311,6 +320,7 @@ jobs:
         id: venv-actions
         with:
           admin_github_token: ${{ steps.create_bot_token.outputs.token }}
+          read_token: ${{ steps.create_venv_actions_token.outputs.token }}
           venvRepoDirectory: ${{ github.workspace }}/venv/environments
           venvId: ${{ needs.start-venv.outputs.environmentId }}
           gracePeriodInMinutes: "10"
