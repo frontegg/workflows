@@ -2,89 +2,183 @@ name: Deploy to environment
 description: This action should deploy the current branch to staging.
 inputs:
   organization:
-    description: 'Set the organization name both in docker and github'
+    description: "Set the organization name both in docker and github"
     required: false
     default: frontegg
   github_token:
-    description: 'The github token'
+    description: "The github token"
     required: true
   repository_name:
-    description: 'The repository name'
+    description: "The repository name"
     required: true
   environment:
-    description: 'Environment'
+    description: "Environment"
     required: true
   docker_hub_user:
-    description: 'Docker Hub User'
+    description: "Docker Hub User"
     required: true
   docker_hub_password:
-    description: 'Docker Hub Password'
+    description: "Docker Hub Password"
     required: true
   current_tag:
-    description: 'The Tag to use when creating a new version Tag and version'
+    description: "The Tag to use when creating a new version Tag and version"
     required: false
     default: ${GITHUB_SHA::7}
   should_tag_image:
-    description: 'Should tag the image with the new version'
+    description: "Should tag the image with the new version"
     required: true
   should_tag_repository:
-    description: 'Should tag the repository with environment with new version'
+    description: "Should tag the repository with environment with new version"
     required: true
 
 runs:
   using: "composite"
   steps:
+    - name: Display Currnet SHA/Tag for current repository
+      run: |
+        echo Working in repository: ${{ github.repository }} on SHA/Tag: ${{ inputs.current_tag }} for
+      shell: bash
 
-  - name: Display Currnet SHA/Tag for current repository
-    run: |
-      echo Working in repository: ${{ github.repository }} on SHA/Tag: ${{ inputs.current_tag }} for
-    shell: bash
-  
-  - name: Set variables
-    id: variables
-    run: |
-      echo ::set-output name=new-tag::"${{ inputs.environment }}-$(date +'%Y%m%d.%H%M%S')"
-      echo ::set-output name=registry::"${{ inputs.organization }}/${{ inputs.repository_name }}"
-    shell: bash
+    - name: Set variables
+      id: variables
+      run: |
+        echo "new-tag=${{ inputs.environment }}-$(date +'%Y%m%d.%H%M%S')-${{ inputs.current_tag }}" >> $GITHUB_OUTPUT
+        echo "registry=${{ inputs.organization }}/${{ inputs.repository_name }}" >> $GITHUB_OUTPUT
+      shell: bash
 
-  - name: Display variables
-    run: |
-      echo ${{ steps.variables.outputs.new-tag }}
-      echo ${{ steps.variables.outputs.registry }}
-    shell: bash
+    - name: Display variables
+      run: |
+        echo ${{ steps.variables.outputs.new-tag }}
+        echo ${{ steps.variables.outputs.registry }}
+      shell: bash
 
-  - name: Login to Docker Hub
-    uses: docker/login-action@v1
-    if: ${{ inputs.should_tag_image }}
-    with:
-      username: ${{ inputs.docker_hub_user }}
-      password: ${{ inputs.docker_hub_password }}
+    - name: Checkout AppState
+      uses: actions/checkout@v4
+      with:
+        repository: frontegg/AppState
+        path: appState
+        token: ${{ inputs.github_token }}
 
-  - name: Tag docker image with versions
-    shell: bash
-    if: ${{ inputs.should_tag_image == 'true' }}
-    run: |
-      docker manifest create ${{ steps.variables.outputs.registry }}:${{ steps.variables.outputs.new-tag }} \
-      ${{ steps.variables.outputs.registry }}:${{ inputs.current_tag }}
-      docker manifest push ${{ steps.variables.outputs.registry }}:${{ steps.variables.outputs.new-tag }}
+    # - name: Login to Docker Hub
+    #   uses: docker/login-action@v3
+    #   if: ${{ inputs.should_tag_image }}
+    #   with:
+    #     username: ${{ inputs.docker_hub_user }}
+    #     password: ${{ inputs.docker_hub_password }}
 
-  - uses: oleksiyrudenko/gha-git-credentials@v2.1.1
-    with:
-      global: true
-      token: ${{ inputs.github_token }}
+    # - name: Tag docker image with versions
+    #   shell: bash
+    #   if: ${{ inputs.should_tag_image == 'true' }}
+    #   run: |
+    #     docker manifest create ${{ steps.variables.outputs.registry }}:${{ steps.variables.outputs.new-tag }} \
+    #     ${{ steps.variables.outputs.registry }}:${{ inputs.current_tag }}
+    #     docker manifest push ${{ steps.variables.outputs.registry }}:${{ steps.variables.outputs.new-tag }}
 
-  - name: Tag github repository with version update
-    working-directory: code
-    run: |
-      git tag ${{ steps.variables.outputs.new-tag }}
-      git push origin refs/tags/${{ steps.variables.outputs.new-tag }}
-    shell: bash
+    - uses: oleksiyrudenko/gha-git-credentials@v2-latest
+      with:
+        global: true
+        token: ${{ inputs.github_token }}
 
-  - name: Tag github repository with latest environment Tag
-    working-directory: code
-    if: ${{ inputs.should_tag_repository == 'true' }}
-    run: |
-      git tag ${{ inputs.environment}} --force
-      git push origin refs/tags/${{ inputs.environment }} --force
-    shell: bash
+    - name: Tag github repository with version update
+      working-directory: code
+      run: |
+        git tag ${{ steps.variables.outputs.new-tag }}
+        git push origin refs/tags/${{ steps.variables.outputs.new-tag }}
+      shell: bash
 
+    - name: Tag github repository with latest environment Tag
+      working-directory: code
+      if: ${{ inputs.should_tag_repository == 'true' }}
+      run: |
+        git tag ${{ inputs.environment}} --force
+        git push origin refs/tags/${{ inputs.environment }} --force
+      shell: bash
+
+    - name: Update appVersion in AppState
+      env:
+        DIRECTORY: "applications/${{ inputs.repository_name }}/${{ inputs.environment}}"
+        APP_VERSION: ${{ inputs.current_tag }}
+      shell: bash
+      working-directory: appState
+      run: |
+        FILE="$DIRECTORY/values.yaml"
+
+        # Check if directory exists, if not create it
+        if [ ! -d "$DIRECTORY" ]; then
+        echo "Directory does not exist. Creating directory..."
+        mkdir -p "$DIRECTORY"
+        fi
+
+        # Check if file exists, if not create it with initial content
+        if [ ! -f "$FILE" ]; then
+        echo "File does not exist. Creating file with initial content..."
+        cat <<EOF > "$FILE"
+        appVersion: "$APP_VERSION"
+        workflowRunId: "$GITHUB_RUN_ID"
+        EOF
+        else
+        # File exists, update the appVersion value using yq
+        echo "File exists. Updating appVersion value..."
+        yq eval ".appVersion = \"$APP_VERSION\"" -i "$FILE"
+        yq eval ".workflowRunId = \"$GITHUB_RUN_ID\"" -i "$FILE"
+        fi
+
+        echo "Operation completed."
+
+    - name: Commit version to AppState
+      shell: bash
+      working-directory: appState
+      run: |
+        git config user.name "${{ github.actor }}"
+        git config user.email "${{ github.actor}}@users.noreply.github.com"
+        git add .
+        if ! git diff --cached --exit-code; then
+          git commit -m "Update appVersion in AppState with ${{ inputs.current_tag }}"
+
+          MAX_RETRIES=5
+          RETRY_COUNT=0
+          PUSH_SUCCESS=false
+
+          while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+            # If a previous attempt left a rebase in-progress, abort it so we can retry cleanly.
+            git rebase --abort >/dev/null 2>&1 || true
+
+            git fetch origin
+            if ! git rebase origin/master; then
+              echo "Rebase failed (likely due to parallel updates). Aborting rebase and retrying..."
+              git rebase --abort >/dev/null 2>&1 || true
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                sleep $((2 ** RETRY_COUNT))
+              fi
+              continue
+            fi
+
+            if git push origin master; then
+              PUSH_SUCCESS=true
+              echo "Successfully pushed to AppState repository"
+              break
+            else
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                echo "Push failed, retrying ($RETRY_COUNT/$MAX_RETRIES)..."
+                sleep $((2 ** RETRY_COUNT))  # Exponential backoff: 2, 4, 8, 16 seconds
+              fi
+            fi
+          done
+
+          if [ "$PUSH_SUCCESS" = false ]; then
+            echo "Failed to push after $MAX_RETRIES attempts"
+            exit 1
+          fi
+        else
+          echo "No changes to commit"
+        fi
+
+    - name: Tag github repository with venv Tag
+      working-directory: code
+      if: ${{ inputs.environment == 'staging' }}
+      run: |
+        git tag venv-latest --force
+        git push origin refs/tags/venv-latest --force
+      shell: bash
